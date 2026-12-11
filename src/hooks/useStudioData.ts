@@ -13,13 +13,20 @@ import {
   getDocs,
   limit,
   onSnapshot,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
+
+function getTimestampMillis(ts: unknown): number {
+  if (ts && typeof ts === 'object' && 'toMillis' in ts && typeof (ts as { toMillis: () => number }).toMillis === 'function') {
+    return (ts as { toMillis: () => number }).toMillis();
+  }
+  return 0;
+}
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
 import {
   AiShortClip,
@@ -118,13 +125,15 @@ export function useStudioData() {
     const channelsPath = `users/${uid}/channels`;
     const channelsQuery = query(
       collection(db, 'users', uid, 'channels'),
-      orderBy('createdAt', 'desc'),
+      where('ownerId', '==', uid),
       limit(50)
     );
     const unsubChannels = onSnapshot(
       channelsQuery,
       (snap) => {
-        const items = snap.docs.map((d) => d.data() as ConnectedChannel);
+        const items = snap.docs
+          .map((d) => d.data() as ConnectedChannel)
+          .sort((a, b) => getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt));
         setChannels(items);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, channelsPath)
@@ -133,13 +142,16 @@ export function useStudioData() {
     const projectsPath = `users/${uid}/projects`;
     const projectsQuery = query(
       collection(db, 'users', uid, 'projects'),
-      orderBy('updatedAt', 'desc'),
+      where('ownerId', '==', uid),
       limit(20)
     );
     const unsubProjects = onSnapshot(
       projectsQuery,
       (snap) => {
-        setProjects(snap.docs.map((d) => d.data() as VideoProject));
+        const items = snap.docs
+          .map((d) => d.data() as VideoProject)
+          .sort((a, b) => getTimestampMillis(b.updatedAt) - getTimestampMillis(a.updatedAt));
+        setProjects(items);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, projectsPath)
     );
@@ -147,13 +159,16 @@ export function useStudioData() {
     const exportsPath = `users/${uid}/exports`;
     const exportsQuery = query(
       collection(db, 'users', uid, 'exports'),
-      orderBy('createdAt', 'desc'),
+      where('ownerId', '==', uid),
       limit(50)
     );
     const unsubExports = onSnapshot(
       exportsQuery,
       (snap) => {
-        setExportsList(snap.docs.map((d) => d.data() as ExportRecord));
+        const items = snap.docs
+          .map((d) => d.data() as ExportRecord)
+          .sort((a, b) => getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt));
+        setExportsList(items);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, exportsPath)
     );
@@ -419,9 +434,15 @@ export function useStudioData() {
       const path = `users/${uid}/projects/${projectId}/clips`;
       try {
         const snap = await getDocs(
-          query(collection(db, 'users', uid, 'projects', projectId, 'clips'), limit(20))
+          query(
+            collection(db, 'users', uid, 'projects', projectId, 'clips'),
+            where('ownerId', '==', uid),
+            limit(20)
+          )
         );
-        const list = snap.docs.map((d) => d.data() as AiShortClip);
+        const list = snap.docs
+          .map((d) => d.data() as AiShortClip)
+          .sort((a, b) => a.startTime - b.startTime);
         setClipsByProject((prev) => ({ ...prev, [projectId]: list }));
         return list;
       } catch (err) {
