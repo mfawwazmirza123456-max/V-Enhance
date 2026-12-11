@@ -30,6 +30,7 @@ interface AccountSettingsViewProps {
   account: UserAccount | null;
   channels: ConnectedChannel[];
   onSignIn: () => void;
+  onSwitchAccount: () => void;
   onSignOut: () => void;
   onSaveAccount: (updates: {
     displayName: string;
@@ -74,6 +75,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
   account,
   channels,
   onSignIn,
+  onSwitchAccount,
   onSignOut,
   onSaveAccount,
   onAddChannel,
@@ -139,7 +141,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
           onClick={onSignIn}
           className="px-5 py-2.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors cursor-pointer"
         >
-          Sign in with Google
+          Continue with Google Account
         </button>
       </div>
     );
@@ -241,11 +243,18 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-4 shrink-0">
-          <div className="text-right hidden sm:block">
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="text-right hidden sm:block mr-1">
             <p className="text-xs font-medium text-white">{user.displayName || 'Creator'}</p>
             <p className="text-xs text-slate-400 font-mono">{user.email}</p>
           </div>
+          <button
+            type="button"
+            onClick={onSwitchAccount}
+            className="px-3.5 py-2 text-xs font-medium text-slate-300 bg-[#121721] hover:bg-[#19202D] border border-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Switch Account
+          </button>
           <button
             type="button"
             onClick={onSignOut}

@@ -26,6 +26,7 @@ function StudioApp() {
     exportsList,
     clipsByProject,
     signInWithGoogle,
+    switchGoogleAccount,
     signOutUser,
     updateAccountSettings,
     addConnectedChannel,
@@ -272,6 +273,7 @@ function StudioApp() {
             account={account}
             channels={channels}
             onSignIn={signInWithGoogle}
+            onSwitchAccount={switchGoogleAccount}
             onSignOut={signOutUser}
             onSaveAccount={updateAccountSettings}
             onAddChannel={addConnectedChannel}

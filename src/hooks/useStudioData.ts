@@ -27,7 +27,14 @@ function getTimestampMillis(ts: unknown): number {
   }
   return 0;
 }
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
+import {
+  auth,
+  db,
+  googleProvider,
+  googleSwitchProvider,
+  handleFirestoreError,
+  OperationType,
+} from '../firebase';
 import {
   AiShortClip,
   ConnectedChannel,
@@ -187,6 +194,16 @@ export function useStudioData() {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
+      setAuthError(msg);
+    }
+  }, []);
+
+  const switchGoogleAccount = useCallback(async () => {
+    setAuthError(null);
+    try {
+      await signInWithPopup(auth, googleSwitchProvider);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Switching Google account failed.';
       setAuthError(msg);
     }
   }, []);
@@ -564,6 +581,7 @@ export function useStudioData() {
     exportsList,
     clipsByProject,
     signInWithGoogle,
+    switchGoogleAccount,
     signOutUser,
     updateAccountSettings,
     addConnectedChannel,
