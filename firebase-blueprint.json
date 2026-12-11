@@ -1,0 +1,448 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Creator account preferences and default export profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studioName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "defaultExportResolution": {
+          "type": "string",
+          "enum": ["720p", "1080p", "4K"]
+        },
+        "defaultExportFormat": {
+          "type": "string",
+          "enum": ["webm", "mp4-ready"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "studioName",
+        "defaultExportResolution",
+        "defaultExportFormat",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConnectedChannel": {
+      "title": "ConnectedChannel",
+      "description": "Linked social media channel and account details managed in Account Settings.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "YouTube",
+            "YouTube Shorts",
+            "TikTok",
+            "Instagram Reels",
+            "X",
+            "LinkedIn",
+            "Facebook Reels"
+          ]
+        },
+        "channelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "accountHandle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "accountEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "channelUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "credentialLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "defaultVisibility": {
+          "type": "string",
+          "enum": ["Public", "Unlisted", "Draft"]
+        },
+        "defaultHashtags": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["connected", "paused"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "platform",
+        "channelName",
+        "accountHandle",
+        "accountEmail",
+        "channelUrl",
+        "credentialLabel",
+        "defaultVisibility",
+        "defaultHashtags",
+        "isDefault",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "Saved video editing project settings and color/enhancement parameters.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1", "4:5"]
+        },
+        "trimStart": {
+          "type": "number"
+        },
+        "trimEnd": {
+          "type": "number"
+        },
+        "playbackRate": {
+          "type": "number"
+        },
+        "brightness": {
+          "type": "number"
+        },
+        "contrast": {
+          "type": "number"
+        },
+        "saturation": {
+          "type": "number"
+        },
+        "warmth": {
+          "type": "number"
+        },
+        "sharpness": {
+          "type": "number"
+        },
+        "vignette": {
+          "type": "number"
+        },
+        "volume": {
+          "type": "number"
+        },
+        "captionText": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "aiSummary": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "fileName",
+        "durationSec",
+        "aspectRatio",
+        "trimStart",
+        "trimEnd",
+        "playbackRate",
+        "brightness",
+        "contrast",
+        "saturation",
+        "warmth",
+        "sharpness",
+        "vignette",
+        "volume",
+        "captionText",
+        "aiSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiShortClip": {
+      "title": "AiShortClip",
+      "description": "AI-generated short-form clip segment derived from a project.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "hookText": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "startTime": {
+          "type": "number"
+        },
+        "endTime": {
+          "type": "number"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "1:1", "4:5", "16:9"]
+        },
+        "suggestedPlatform": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "viralityReason": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "hashtags": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "projectId",
+        "title",
+        "hookText",
+        "startTime",
+        "endTime",
+        "aspectRatio",
+        "suggestedPlatform",
+        "viralityReason",
+        "hashtags",
+        "createdAt"
+      ]
+    },
+    "ExportRecord": {
+      "title": "ExportRecord",
+      "description": "Export package dispatched to a connected social media channel.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "accountHandle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "exportTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["Public", "Unlisted", "Draft"]
+        },
+        "resolution": {
+          "type": "string",
+          "enum": ["720p", "1080p", "4K"]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1", "4:5"]
+        },
+        "clipTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["packaged", "downloaded"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "projectId",
+        "channelId",
+        "channelName",
+        "accountHandle",
+        "platform",
+        "exportTitle",
+        "caption",
+        "visibility",
+        "resolution",
+        "aspectRatio",
+        "clipTitle",
+        "durationSec",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User studio profile and export defaults (PII restricted to owner)."
+    },
+    "/users/{userId}/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/ConnectedChannel" },
+      "description": "Social media channels and account details linked in Account Settings."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Saved video editing projects."
+    },
+    "/users/{userId}/projects/{projectId}/clips/{clipId}": {
+      "schema": { "$ref": "#/entities/AiShortClip" },
+      "description": "AI-extracted short clips for a video project."
+    },
+    "/users/{userId}/exports/{exportId}": {
+      "schema": { "$ref": "#/entities/ExportRecord" },
+      "description": "Export history targeting connected social media channels."
+    }
+  }
+}

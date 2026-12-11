@@ -1,0 +1,6 @@
+{
+  "name": "V-Enhance",
+  "description": "AI video enhancement studio, smart short-clip generator, and unified social media channel export hub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

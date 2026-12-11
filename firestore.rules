@@ -1,0 +1,296 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function userExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function projectOwnedBy(userId, projectId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/projects/$(projectId)) &&
+        get(/databases/$(database)/documents/users/$(userId)/projects/$(projectId)).data.ownerId == userId;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'studioName',
+          'defaultExportResolution', 'defaultExportFormat', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'studioName',
+          'defaultExportResolution', 'defaultExportFormat', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.email is string && data.email.size() <= 200 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.studioName is string && data.studioName.size() <= 120 &&
+        data.defaultExportResolution in ['720p', '1080p', '4K'] &&
+        data.defaultExportFormat in ['webm', 'mp4-ready'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConnectedChannel(data, userId, channelId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'platform', 'channelName', 'accountHandle',
+          'accountEmail', 'channelUrl', 'credentialLabel', 'defaultVisibility',
+          'defaultHashtags', 'isDefault', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'platform', 'channelName', 'accountHandle',
+          'accountEmail', 'channelUrl', 'credentialLabel', 'defaultVisibility',
+          'defaultHashtags', 'isDefault', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == channelId &&
+        isValidId(data.ownerId) && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        data.platform in ['YouTube', 'YouTube Shorts', 'TikTok', 'Instagram Reels', 'X', 'LinkedIn', 'Facebook Reels'] &&
+        data.channelName is string && data.channelName.size() >= 1 && data.channelName.size() <= 100 &&
+        data.accountHandle is string && data.accountHandle.size() >= 1 && data.accountHandle.size() <= 100 &&
+        data.accountEmail is string && data.accountEmail.size() <= 160 &&
+        data.channelUrl is string && data.channelUrl.size() <= 300 &&
+        data.credentialLabel is string && data.credentialLabel.size() <= 120 &&
+        data.defaultVisibility in ['Public', 'Unlisted', 'Draft'] &&
+        data.defaultHashtags is string && data.defaultHashtags.size() <= 200 &&
+        data.isDefault is bool &&
+        data.status in ['connected', 'paused'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVideoProject(data, userId, projectId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'fileName', 'durationSec', 'aspectRatio',
+          'trimStart', 'trimEnd', 'playbackRate', 'brightness', 'contrast',
+          'saturation', 'warmth', 'sharpness', 'vignette', 'volume',
+          'captionText', 'aiSummary', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'fileName', 'durationSec', 'aspectRatio',
+          'trimStart', 'trimEnd', 'playbackRate', 'brightness', 'contrast',
+          'saturation', 'warmth', 'sharpness', 'vignette', 'volume',
+          'captionText', 'aiSummary', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == projectId &&
+        isValidId(data.ownerId) && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180 &&
+        (data.durationSec is number) && data.durationSec >= 0 && data.durationSec <= 86400 &&
+        data.aspectRatio in ['16:9', '9:16', '1:1', '4:5'] &&
+        (data.trimStart is number) && data.trimStart >= 0 &&
+        (data.trimEnd is number) && data.trimEnd >= data.trimStart &&
+        (data.playbackRate is number) && data.playbackRate >= 0.25 && data.playbackRate <= 4 &&
+        (data.brightness is number) && data.brightness >= 0 && data.brightness <= 200 &&
+        (data.contrast is number) && data.contrast >= 0 && data.contrast <= 200 &&
+        (data.saturation is number) && data.saturation >= 0 && data.saturation <= 250 &&
+        (data.warmth is number) && data.warmth >= -100 && data.warmth <= 100 &&
+        (data.sharpness is number) && data.sharpness >= 0 && data.sharpness <= 100 &&
+        (data.vignette is number) && data.vignette >= 0 && data.vignette <= 100 &&
+        (data.volume is number) && data.volume >= 0 && data.volume <= 200 &&
+        data.captionText is string && data.captionText.size() <= 240 &&
+        data.aiSummary is string && data.aiSummary.size() <= 600 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAiShortClip(data, userId, projectId, clipId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'projectId', 'title', 'hookText', 'startTime',
+          'endTime', 'aspectRatio', 'suggestedPlatform', 'viralityReason',
+          'hashtags', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'projectId', 'title', 'hookText', 'startTime',
+          'endTime', 'aspectRatio', 'suggestedPlatform', 'viralityReason',
+          'hashtags', 'createdAt'
+        ]) &&
+        isValidId(data.id) && data.id == clipId &&
+        isValidId(data.ownerId) && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        isValidId(data.projectId) && data.projectId == projectId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.hookText is string && data.hookText.size() <= 200 &&
+        (data.startTime is number) && data.startTime >= 0 &&
+        (data.endTime is number) && data.endTime > data.startTime &&
+        data.aspectRatio in ['9:16', '1:1', '4:5', '16:9'] &&
+        data.suggestedPlatform is string && data.suggestedPlatform.size() <= 40 &&
+        data.viralityReason is string && data.viralityReason.size() <= 400 &&
+        data.hashtags is string && data.hashtags.size() <= 200 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidExportRecord(data, userId, exportId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'projectId', 'channelId', 'channelName', 'accountHandle',
+          'platform', 'exportTitle', 'caption', 'visibility', 'resolution',
+          'aspectRatio', 'clipTitle', 'durationSec', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'projectId', 'channelId', 'channelName', 'accountHandle',
+          'platform', 'exportTitle', 'caption', 'visibility', 'resolution',
+          'aspectRatio', 'clipTitle', 'durationSec', 'status', 'createdAt'
+        ]) &&
+        isValidId(data.id) && data.id == exportId &&
+        isValidId(data.ownerId) && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        isValidId(data.projectId) &&
+        isValidId(data.channelId) &&
+        data.channelName is string && data.channelName.size() >= 1 && data.channelName.size() <= 100 &&
+        data.accountHandle is string && data.accountHandle.size() >= 1 && data.accountHandle.size() <= 100 &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 40 &&
+        data.exportTitle is string && data.exportTitle.size() >= 1 && data.exportTitle.size() <= 140 &&
+        data.caption is string && data.caption.size() <= 500 &&
+        data.visibility in ['Public', 'Unlisted', 'Draft'] &&
+        data.resolution in ['720p', '1080p', '4K'] &&
+        data.aspectRatio in ['16:9', '9:16', '1:1', '4:5'] &&
+        data.clipTitle is string && data.clipTitle.size() <= 140 &&
+        (data.durationSec is number) && data.durationSec >= 0 &&
+        data.status in ['packaged', 'downloaded'] &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'studioName', 'defaultExportResolution', 'defaultExportFormat', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /channels/{channelId} {
+        allow get: if isValidId(userId) && isValidId(channelId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(channelId) &&
+          isOwner(userId) &&
+          isValidConnectedChannel(incoming(), userId, channelId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          userExists(userId);
+        allow update: if isValidId(userId) && isValidId(channelId) &&
+          isOwner(userId) &&
+          isValidConnectedChannel(incoming(), userId, channelId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'platform', 'channelName', 'accountHandle', 'accountEmail',
+              'channelUrl', 'credentialLabel', 'defaultVisibility',
+              'defaultHashtags', 'isDefault', 'status', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['isDefault', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(channelId) && isOwner(userId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(projectId) &&
+          isOwner(userId) &&
+          isValidVideoProject(incoming(), userId, projectId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          userExists(userId);
+        allow update: if isValidId(userId) && isValidId(projectId) &&
+          isOwner(userId) &&
+          isValidVideoProject(incoming(), userId, projectId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'aspectRatio', 'trimStart', 'trimEnd', 'playbackRate',
+            'brightness', 'contrast', 'saturation', 'warmth', 'sharpness',
+            'vignette', 'volume', 'captionText', 'aiSummary', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+
+        match /clips/{clipId} {
+          allow get: if isValidId(userId) && isValidId(projectId) && isValidId(clipId) && isOwner(userId);
+          allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+          allow create: if isValidId(userId) && isValidId(projectId) && isValidId(clipId) &&
+            isOwner(userId) &&
+            isValidAiShortClip(incoming(), userId, projectId, clipId) &&
+            incoming().createdAt == request.time &&
+            projectOwnedBy(userId, projectId);
+          allow update: if isValidId(userId) && isValidId(projectId) && isValidId(clipId) &&
+            isOwner(userId) &&
+            isValidAiShortClip(incoming(), userId, projectId, clipId) &&
+            incoming().id == existing().id &&
+            incoming().ownerId == existing().ownerId &&
+            incoming().projectId == existing().projectId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'hookText', 'startTime', 'endTime', 'aspectRatio',
+              'suggestedPlatform', 'hashtags'
+            ]);
+          allow delete: if isValidId(userId) && isValidId(projectId) && isValidId(clipId) && isOwner(userId);
+        }
+      }
+
+      match /exports/{exportId} {
+        allow get: if isValidId(userId) && isValidId(exportId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(exportId) &&
+          isOwner(userId) &&
+          isValidExportRecord(incoming(), userId, exportId) &&
+          incoming().createdAt == request.time &&
+          userExists(userId);
+        allow update: if isValidId(userId) && isValidId(exportId) &&
+          isOwner(userId) &&
+          existing().status != 'downloaded' &&
+          isValidExportRecord(incoming(), userId, exportId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().status == 'downloaded' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+        allow delete: if isValidId(userId) && isValidId(exportId) && isOwner(userId);
+      }
+    }
+  }
+}
